@@ -96,6 +96,22 @@ def charger_et_entrainer_ia():
 
   return ia_quinte, ia_tierce, stats_drivers, features, len(df_hist)
 
+def recuperer_participants(date_str, reunion, course):
+  serveurs = [
+      f"https://pmu.fr{date_str}/{reunion}/{course}/participants",
+      f"https://pmu.fr{date_str}/{reunion}/{course}/participants",
+  ]
+  for url in serveurs:
+    try:
+      resp = requests.get(url, headers=HEADERS, timeout=10)
+      if resp.status_code == 200:
+        return resp.json().get("participants", []), None
+      elif resp.status_code == 404:
+        return None, "Course introuvable à cette date."
+    except Exception:
+      continue
+  return None, "Impossible de joindre le serveur PMU depuis le cloud."
+
 # --- INTERFACE MOBILE ---
 st.title("🐎 Prono Trot IA")
 
@@ -118,15 +134,13 @@ with col3:
 
 if st.button("🚀 Calculer les pronostics", use_container_width=True, type="primary"):
   date_str = date_choisie.strftime("%d%m%Y")
-  url = f"https://pmu.fr{date_str}/{reunion}/{course}/participants"
 
   with st.spinner("Analyse des partants en cours..."):
-    resp = requests.get(url, headers=HEADERS, timeout=10)
-    if resp.status_code != 200:
-      st.warning(f"Course {reunion}{course} du {date_choisie.strftime('%d/%m/%Y')} introuvable.")
+    participants, erreur = recuperer_participants(date_str, reunion, course)
+    if erreur:
+      st.warning(f"{erreur} ({reunion}{course} du {date_choisie.strftime('%d/%m/%Y')})")
       st.stop()
 
-    participants = resp.json().get("participants", [])
     partants = []
     for p in participants:
       if p.get("statut") == "NON_PARTANT":
