@@ -97,20 +97,20 @@ def charger_et_entrainer_ia():
   return ia_quinte, ia_tierce, stats_drivers, features, len(df_hist)
 
 def recuperer_participants(date_str, reunion, course):
-  serveurs = [
-      f"https://pmu.fr{date_str}/{reunion}/{course}/participants",
-      f"https://pmu.fr{date_str}/{reunion}/{course}/participants",
-  ]
-  for url in serveurs:
-    try:
-      resp = requests.get(url, headers=HEADERS, timeout=10)
-      if resp.status_code == 200:
-        return resp.json().get("participants", []), None
-      elif resp.status_code == 404:
-        return None, "Course introuvable à cette date."
-    except Exception:
-      continue
-  return None, "Impossible de joindre le serveur PMU depuis le cloud."
+  mon_relais = "https://workers.dev"
+
+  url = f"{mon_relais}/rest/client/61/programme/{date_str}/{reunion}/{course}/participants"
+  try:
+    resp = requests.get(url, headers=HEADERS, timeout=10)
+    if resp.status_code == 200:
+      return resp.json().get("participants", []), None
+    elif resp.status_code == 404:
+      return None, "Course introuvable à cette date."
+    else:
+      return None, f"Erreur du serveur PMU (Code {resp.status_code})."
+  except Exception as e:
+    return None, f"Impossible de joindre le relais : {e}"
+
 
 # --- INTERFACE MOBILE ---
 st.title("🐎 Prono Trot IA")
