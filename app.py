@@ -97,7 +97,8 @@ def charger_et_entrainer_ia():
   return ia_quinte, ia_tierce, stats_drivers, features, len(df_hist)
 
 def recuperer_participants(date_str, reunion, course):
-  mon_relais = "https://workers.dev"
+  sous_domaine = "relais-pmu" + ".claudylorent" + ".workers.dev"
+  mon_relais = "https://" + sous_domaine
 
   url = f"{mon_relais}/rest/client/61/programme/{date_str}/{reunion}/{course}/participants"
   try:
@@ -110,6 +111,7 @@ def recuperer_participants(date_str, reunion, course):
       return None, f"Erreur du serveur PMU (Code {resp.status_code})."
   except Exception as e:
     return None, f"Impossible de joindre le relais : {e}"
+
 
 
 # --- INTERFACE MOBILE ---
