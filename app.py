@@ -215,9 +215,15 @@ if st.button("🚀 Calculer & Vérifier", use_container_width=True, type="primar
         for p in participants:
             if p.get("statut") == "NON_PARTANT":
                 continue
-            cote = p.get("dernierRapportDirect", {}).get("rapport")
-            if cote is None:
-                cote = p.get("dernierRapportReference", {}).get("rapport", 50.0)
+            cote = (
+                p.get("dernierRapportDirect", {}).get("rapport")
+                or p.get("dernierRapportReference", {}).get("rapport")
+                or p.get("rapportDirect", {}).get("rapport")
+                or p.get("rapportReference", {}).get("rapport")
+                or p.get("coteProbable")
+                or 50.0
+            )
+
 
             partants.append({
                 "date": date_str,
