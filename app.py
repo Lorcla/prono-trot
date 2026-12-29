@@ -246,7 +246,7 @@ if st.button("🚀 Calculer & Vérifier", use_container_width=True, type="primar
         df_course["Fer"] = df_course["deferre_brut"].apply(raccourcir_deferrage)
         df_course["taux_driver"] = df_course["driver"].map(stats_drivers).fillna(0.15)
 
-               proba_tierce_ia = ia_tierce.predict_proba(df_course[features])[:, 1] * 100
+        proba_tierce_ia = ia_tierce.predict_proba(df_course[features])[:, 1] * 100
         proba_quinte_ia = ia_quinte.predict_proba(df_course[features])[:, 1] * 100
         proba_cote = (100 / df_course["Cote"].clip(lower=1.1)).clip(upper=85.0)
 
@@ -260,7 +260,7 @@ if st.button("🚀 Calculer & Vérifier", use_container_width=True, type="primar
 
         df_course["indice_value"] = df_course["Quinté %"] * df_course["Cote"]
 
-        prono_secu = df_course.sort_values(by="Quinté %", ascending=False)
+        prono_secu = df_course.sort_values(by="Tiercé %", ascending=False)
         cand_val = df_course[df_course["Quinté %"] >= 15.0]
         if len(cand_val) < 5:
             cand_val = df_course
