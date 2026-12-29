@@ -246,8 +246,18 @@ if st.button("🚀 Calculer & Vérifier", use_container_width=True, type="primar
         df_course["Fer"] = df_course["deferre_brut"].apply(raccourcir_deferrage)
         df_course["taux_driver"] = df_course["driver"].map(stats_drivers).fillna(0.15)
 
-        df_course["Tiercé %"] = (ia_tierce.predict_proba(df_course[features])[:, 1] * 100).round(1)
-        df_course["Quinté %"] = (ia_quinte.predict_proba(df_course[features])[:, 1] * 100).round(1)
+               proba_tierce_ia = ia_tierce.predict_proba(df_course[features])[:, 1] * 100
+        proba_quinte_ia = ia_quinte.predict_proba(df_course[features])[:, 1] * 100
+        proba_cote = (100 / df_course["Cote"].clip(lower=1.1)).clip(upper=85.0)
+
+        df_course["Tiercé %"] = (
+            (proba_tierce_ia * 0.75) + (proba_cote * 0.25) - (df_course["taux_faute"] * 10)
+        ).clip(lower=1.0, upper=95.0).round(1)
+
+        df_course["Quinté %"] = (
+            (proba_quinte_ia * 0.75) + (proba_cote * 0.25) - (df_course["taux_faute"] * 10)
+        ).clip(lower=1.0, upper=95.0).round(1)
+
         df_course["indice_value"] = df_course["Quinté %"] * df_course["Cote"]
 
         prono_secu = df_course.sort_values(by="Quinté %", ascending=False)
