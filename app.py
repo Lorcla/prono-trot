@@ -374,7 +374,7 @@ if "derniere_course" in st.session_state:
 
     st.subheader("📊 Détail des chances")
     st.dataframe(
-        prono_secu[cols_affichage].head(10),
+        prono_secu[cols_affichage].head(25),
         use_container_width=True,
         hide_index=True,
     )
